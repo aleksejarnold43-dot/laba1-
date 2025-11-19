@@ -1,0 +1,173 @@
+using System;
+using System.Collections.Generic;
+
+namespace ApplianceProject
+{
+    public class Appliance
+    {
+        public string Brand { get; protected set; }
+        public string Model { get; protected set; }
+        public string Color { get; protected set; }
+
+        public Appliance(string brand = "", string model = "", string color = "")
+        {
+            Brand = brand ?? "";
+            Model = model ?? "";
+            Color = color ?? "";
+        }
+
+        public virtual void PrintInfo()
+        {
+            Console.WriteLine($"Марка: {Brand}, Модель: {Model}, Цвет: {Color}");
+        }
+    }
+
+    public class WashingMachine : Appliance
+    {
+        private int _capacity;
+
+        public int Capacity
+        {
+            get => _capacity;
+            protected set => _capacity = value < 0 ? 0 : value;
+        }
+
+        public WashingMachine(string brand = "", string model = "", string color = "", int capacity = 0)
+            : base(brand, model, color)
+        {
+            Capacity = capacity;
+        }
+
+        public override void PrintInfo()
+        {
+            Console.WriteLine(
+                $"Марка: {Brand}, Модель: {Model}, Цвет: {Color}, Емкость: {Capacity} кг");
+        }
+    }
+
+    public class Dishwasher : Appliance
+    {
+        private int _programs;
+
+        public int NumberOfPrograms
+        {
+            get => _programs;
+            protected set => _programs = value < 0 ? 0 : value;
+        }
+
+        public Dishwasher(string brand = "", string model = "", string color = "", int programs = 0)
+            : base(brand, model, color)
+        {
+            NumberOfPrograms = programs;
+        }
+
+        public override void PrintInfo()
+        {
+            Console.WriteLine(
+                $"Марка: {Brand}, Модель: {Model}, Цвет: {Color}, Количество программ: {NumberOfPrograms}");
+        }
+    }
+
+    class Program
+    {
+        static void PrintMenu()
+        {
+            Console.WriteLine("\nМеню:");
+            Console.WriteLine("1. Добавить Appliance");
+            Console.WriteLine("2. Добавить WashingMachine");
+            Console.WriteLine("3. Добавить Dishwasher");
+            Console.WriteLine("4. Вывести содержимое списка");
+            Console.WriteLine("5. Выход");
+            Console.Write("Выберите опцию: ");
+        }
+
+        static int ReadPositiveInt(string msg)
+        {
+            int value;
+            do
+            {
+                Console.Write(msg);
+                if (!int.TryParse(Console.ReadLine(), out value) || value < 0)
+                    Console.WriteLine("Ошибка! Введите неотрицательное число.");
+            }
+            while (value < 0);
+
+            return value;
+        }
+
+        static void AddObject(List<Appliance> appliances, int choice)
+        {
+            Console.Write("Введите марку: ");
+            string brand = Console.ReadLine() ?? "";
+
+            Console.Write("Введите модель: ");
+            string model = Console.ReadLine() ?? "";
+
+            Console.Write("Введите цвет: ");
+            string color = Console.ReadLine() ?? "";
+
+            if (choice == 1)
+            {
+                appliances.Add(new Appliance(brand, model, color));
+            }
+            else if (choice == 2)
+            {
+                int capacity = ReadPositiveInt("Введите емкость (кг): ");
+                appliances.Add(new WashingMachine(brand, model, color, capacity));
+            }
+            else if (choice == 3)
+            {
+                int programs = ReadPositiveInt("Введите количество программ: ");
+                appliances.Add(new Dishwasher(brand, model, color, programs));
+            }
+        }
+
+        static void PrintAppliances(List<Appliance> appliances)
+        {
+            if (appliances.Count == 0)
+            {
+                Console.WriteLine("Список пуст.");
+                return;
+            }
+
+            foreach (var appliance in appliances)
+                appliance.PrintInfo();
+        }
+
+        static void Main()
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+            List<Appliance> appliances = new List<Appliance>();
+
+            int choice = 0;
+
+            while (choice != 5)
+            {
+                PrintMenu();
+                choice = int.TryParse(Console.ReadLine(), out int ch) ? ch : 0;
+
+                switch (choice)
+                {
+                    case 1:
+                    case 2:
+                    case 3:
+                        AddObject(appliances, choice);
+                        break;
+
+                    case 4:
+                        PrintAppliances(appliances);
+                        break;
+
+                    case 5:
+                        Console.WriteLine("Завершение программы.");
+                        break;
+
+                    default:
+                        Console.WriteLine("Неверный выбор.");
+                        break;
+                }
+            }
+        }
+    }
+}
